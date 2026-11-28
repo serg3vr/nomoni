@@ -35,7 +35,7 @@
             color="grey-7"
             icon="delete"
             :loading="deletingId === txn.id"
-            @click="onDelete(txn.id)"
+            @click="onDelete(txn)"
           />
         </q-item-section>
       </q-item>
@@ -89,7 +89,26 @@ function dateLabel(txn: Transaction): string {
   return txn.occurred_at.split("-").reverse().join("/");
 }
 
-async function onDelete(id: string): Promise<void> {
+function onDelete(txn: Transaction): void {
+  $q.dialog({
+    title: "Eliminar movimiento",
+    message: `¿Eliminar el movimiento de ${categoryLabel(txn)} (${fmtCents(
+      txn.amount,
+      currency.value
+    )})? Esta acción no se puede deshacer.`,
+    ok: { label: "Eliminar", color: "negative", "no-caps": true },
+    cancel: {
+      label: "Cancelar",
+      color: "grey-7",
+      flat: true,
+      "no-caps": true
+    }
+  }).onOk(() => {
+    void doDelete(txn.id);
+  });
+}
+
+async function doDelete(id: string): Promise<void> {
   deletingId.value = id;
   try {
     await transactionsStore.remove(id);
