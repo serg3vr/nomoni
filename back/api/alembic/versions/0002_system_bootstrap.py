@@ -39,8 +39,8 @@ def upgrade() -> None:
     op.execute(
         sa.text(
             """
-            insert into users (id, email, password_hash, name, currency, role, created_by, updated_by)
-            values (:id, :email, :password_hash, 'System', 'MXN', 'SYSTEM', :id, :id)
+            insert into users (id, email, password_hash, name, currency, role, created_by)
+            values (:id, :email, :password_hash, 'System', 'MXN', 'SYSTEM', :id)
             """
         ).bindparams(
             id=system_id,
@@ -53,8 +53,8 @@ def upgrade() -> None:
         op.execute(
             sa.text(
                 """
-                insert into categories (id, created_by, updated_by, user_id, name, type, is_system)
-                values (:id, :uid, :uid, :uid, :name, 'EXPENSE', true)
+                insert into categories (id, created_by, user_id, name, type, is_system)
+                values (:id, :uid, :uid, :name, 'EXPENSE', true)
                 """
             ).bindparams(id=uuid7(), uid=system_id, name=name)
         )
@@ -63,8 +63,8 @@ def upgrade() -> None:
         op.execute(
             sa.text(
                 """
-                insert into wallets (id, created_by, updated_by, user_id, name, type, initial_balance, is_system)
-                values (:id, :uid, :uid, :uid, :name, :wtype, 0, true)
+                insert into wallets (id, created_by, user_id, name, type, initial_balance, is_system)
+                values (:id, :uid, :uid, :name, :wtype, 0, true)
                 """
             ).bindparams(id=uuid7(), uid=system_id, name=name, wtype=wallet_type)
         )
@@ -75,8 +75,8 @@ def upgrade() -> None:
     op.execute(
         sa.text(
             """
-            insert into users (id, email, password_hash, name, currency, role, created_by, updated_by)
-            values (:id, :email, :password_hash, 'Sergio', 'MXN', 'USER', :sid, :sid)
+            insert into users (id, email, password_hash, name, currency, role, created_by)
+            values (:id, :email, :password_hash, 'Sergio', 'MXN', 'USER', :sid)
             """
         ).bindparams(
             id=tester_id,
@@ -90,8 +90,8 @@ def upgrade() -> None:
         op.execute(
             sa.text(
                 """
-                insert into categories (id, created_by, updated_by, user_id, name, type, is_system)
-                values (:id, :sid, :sid, :uid, :name, 'EXPENSE', true)
+                insert into categories (id, created_by, user_id, name, type, is_system)
+                values (:id, :sid, :uid, :name, 'EXPENSE', true)
                 """
             ).bindparams(id=uuid7(), sid=system_id, uid=tester_id, name=name)
         )
@@ -100,8 +100,8 @@ def upgrade() -> None:
         op.execute(
             sa.text(
                 """
-                insert into wallets (id, created_by, updated_by, user_id, name, type, initial_balance, is_system)
-                values (:id, :sid, :sid, :uid, :name, :wtype, 0, true)
+                insert into wallets (id, created_by, user_id, name, type, initial_balance, is_system)
+                values (:id, :sid, :uid, :name, :wtype, 0, true)
                 """
             ).bindparams(id=uuid7(), sid=system_id, uid=tester_id, name=name, wtype=wallet_type)
 

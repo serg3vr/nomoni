@@ -61,7 +61,16 @@ async def update_profile(db: AsyncSession, user: User, data: UserUpdate) -> User
     update = data.model_dump(exclude_unset=True)
     if not update:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Empty update")
-    for field, value in update.items():
+    # only touch fields that actually change: a no-op PATCH must not
+    # bump updated_at/updated_by
+    changed = {
+        field: value
+        for field, value in update.items()
+        if getattr(user, field) != value
+    }
+    if not changed:
+        return user
+    for field, value in changed.items():
         setattr(user, field, value)
     user.updated_by = user.id
     await db.commit()

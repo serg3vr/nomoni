@@ -48,7 +48,7 @@
       Total: {{ fmtCents(total, currency) }}
     </div>
 
-    <transaction-list :transactions="transactions.items" show-delete />
+    <transaction-list :transactions="transactions.items" show-actions />
   </q-page>
 </template>
 

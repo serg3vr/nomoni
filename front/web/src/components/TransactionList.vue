@@ -27,20 +27,34 @@
             -{{ fmtCents(txn.amount, currency) }}
           </q-item-label>
         </q-item-section>
-        <q-item-section v-if="showDelete" side>
-          <q-btn
-            flat
-            round
-            dense
-            color="grey-7"
-            icon="delete"
-            :loading="deletingId === txn.id"
-            @click="onDelete(txn)"
-          />
+        <q-item-section v-if="showActions" side>
+          <div class="row items-center">
+            <q-btn
+              flat
+              round
+              dense
+              color="grey-7"
+              icon="edit"
+              aria-label="Editar movimiento"
+              @click="onEdit(txn)"
+            />
+            <q-btn
+              flat
+              round
+              dense
+              color="grey-7"
+              icon="delete"
+              aria-label="Eliminar movimiento"
+              :loading="deletingId === txn.id"
+              @click="onDelete(txn)"
+            />
+          </div>
         </q-item-section>
       </q-item>
     </q-list>
   </q-card>
+
+  <transaction-form-dialog v-model="editDialog" :transaction="editing" />
 </template>
 
 <script setup lang="ts">
@@ -52,10 +66,11 @@ import { useCatalogStore } from "@/stores/catalog";
 import { useAuthStore } from "@/stores/auth";
 import type { Category, Transaction } from "@/types/api";
 import { fmtCents } from "@/utils/money";
+import TransactionFormDialog from "@/components/TransactionFormDialog.vue";
 
 defineProps<{
   transactions: Transaction[];
-  showDelete?: boolean;
+  showActions?: boolean;
 }>();
 
 const $q = useQuasar();
@@ -66,6 +81,8 @@ const { categories, wallets } = storeToRefs(catalogStore);
 
 const currency = computed(() => auth.user?.currency || "MXN");
 const deletingId = ref<string | null>(null);
+const editing = ref<Transaction | null>(null);
+const editDialog = ref(false);
 
 function categoryLabel(txn: Transaction): string {
   if (!txn.category_id) return txn.note || "Gasto";
@@ -87,6 +104,11 @@ function categoryColor(categoryId: string | null): string {
 
 function dateLabel(txn: Transaction): string {
   return txn.occurred_at.split("-").reverse().join("/");
+}
+
+function onEdit(txn: Transaction): void {
+  editing.value = txn;
+  editDialog.value = true;
 }
 
 function onDelete(txn: Transaction): void {

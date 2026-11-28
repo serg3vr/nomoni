@@ -67,7 +67,6 @@ async def create_transaction(
         note=data.note,
         occurred_at=data.occurred_at or date.today(),
         created_by=user.id,
-        updated_by=user.id,
     )
     await transaction_repository.add(db, txn)
     try:
@@ -96,7 +95,16 @@ async def update_transaction(
             update.get("category_id", txn.category_id),
             update.get("wallet_id", txn.wallet_id),
         )
-    for field, value in update.items():
+    # only touch fields that actually change: a no-op PATCH must not
+    # bump updated_at/updated_by
+    changed = {
+        field: value
+        for field, value in update.items()
+        if getattr(txn, field) != value
+    }
+    if not changed:
+        return txn
+    for field, value in changed.items():
         setattr(txn, field, value)
     txn.updated_by = user.id
     try:

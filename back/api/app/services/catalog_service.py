@@ -52,7 +52,6 @@ async def create_category(
         type=data.type,
         color=data.color,
         created_by=user.id,
-        updated_by=user.id,
     )
     await category_repository.add(db, category)
     try:
@@ -82,7 +81,16 @@ async def update_category(
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Category name already exists"
         )
-    for field, value in update.items():
+    # only touch fields that actually change: a no-op PATCH must not
+    # bump updated_at/updated_by
+    changed = {
+        field: value
+        for field, value in update.items()
+        if getattr(category, field) != value
+    }
+    if not changed:
+        return category
+    for field, value in changed.items():
         setattr(category, field, value)
     category.updated_by = user.id
     try:
@@ -157,7 +165,6 @@ async def create_wallet(
         type=data.type,
         initial_balance=data.initial_balance,
         created_by=user.id,
-        updated_by=user.id,
     )
     await wallet_repository.add(db, wallet)
     try:
@@ -186,7 +193,16 @@ async def update_wallet(
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Wallet name already exists"
         )
-    for field, value in update.items():
+    # only touch fields that actually change: a no-op PATCH must not
+    # bump updated_at/updated_by
+    changed = {
+        field: value
+        for field, value in update.items()
+        if getattr(wallet, field) != value
+    }
+    if not changed:
+        return wallet
+    for field, value in changed.items():
         setattr(wallet, field, value)
     wallet.updated_by = user.id
     try:

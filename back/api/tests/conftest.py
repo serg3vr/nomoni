@@ -22,7 +22,7 @@ async def db_override():
             yield session
 
     app.dependency_overrides[get_db] = override
-    yield
+    yield session_factory
     app.dependency_overrides.clear()
     await engine.dispose()
 

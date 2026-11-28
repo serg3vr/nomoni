@@ -38,8 +38,9 @@ class Transaction(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    # only filled on a real UPDATE, never on INSERT (NULL = untouched row)
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, onupdate=func.now()
     )
     updated_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)
 
