@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header class="app-header bg-dark text-white">
+    <q-header class="app-header bg-grey-2 text-grey-9">
       <q-toolbar>
         <q-btn
           flat
@@ -11,24 +11,16 @@
           @click="drawerOpen = !drawerOpen"
         />
         <q-toolbar-title>
-          <span class="text-grey-6">Dashboard</span>
-          <span class="q-px-sm text-grey-5">/</span>
           <span class="text-weight-bold">{{ title }}</span>
         </q-toolbar-title>
         <q-btn flat no-caps dense class="rounded-borders" @click.stop>
-          <div class="row items-center q-gutter-xs">
-            <q-avatar size="32px" color="primary" text-color="white">
-              <span class="text-caption text-weight-bold">{{ initials }}</span>
-            </q-avatar>
-            <span v-if="$q.screen.gt.sm" class="text-weight-medium">
-              {{ auth.user?.name || auth.user?.email }}
-            </span>
-            <q-icon name="expand_more" size="1.5em" />
-          </div>
+          <q-avatar size="32px" color="primary" text-color="white">
+            <span class="text-caption text-weight-bold">{{ initials }}</span>
+          </q-avatar>
 
           <q-menu
-            fit
             anchor="bottom end"
+            self="top end"
             transition-show="jump-down"
             transition-hide="jump-up"
           >
