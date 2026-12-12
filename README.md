@@ -20,23 +20,13 @@ En `back/api/.env` llena tres valores:
 
 ```env
 JWT_SECRET=una_cadena_larga_y_aleatoria
-APP_RUNTIME_DB_USER=nombre_usuario_runtime
 DATABASE_URL=postgresql+asyncpg://USUARIO:CONTRASENA@host.docker.internal:5432/nomoni
 MIGRATION_DATABASE_URL=postgresql+asyncpg://USUARIO:CONTRASENA@host.docker.internal:5432/nomoni
 ```
 
-`APP_RUNTIME_DB_USER` debe ser el nombre del usuario runtime tal cual lo crees
-en Postgres en el paso siguiente (las migraciones le otorgan sus permisos por
-nombre).
-```
+Son dos cuentas de base de datos distintas: `DATABASE_URL` la usa la API y solo puede leer/escribir datos; `MIGRATION_DATABASE_URL` la usan las migraciones y es dueña de la base de datos.
 
-Son dos cuentas de base de datos distintas: `DATABASE_URL` la usa la API y solo puede leer/escribir datos; `MIGRATION_DATABASE_URL` la usan las migraciones y es dueña de la base de datos. Crea ambos en Postgres y asigna la base al segundo:
-
-```sql
-CREATE ROLE nombre_usuario_runtime LOGIN PASSWORD '...';
-CREATE ROLE nombre_migraciones LOGIN PASSWORD '...';
-ALTER DATABASE nomoni OWNER TO nombre_migraciones;
-```
+Los usuarios, la base y **todos los permisos** se configuran una sola vez con `ddl.sql` (en la raíz del repo): edita sus tres `<placeholders>` y ejecútalo como superusuario contra la base. Las migraciones nunca tocan permisos; solo estructura y datos.
 
 La base de datos `nomoni` debe existir de antemano, sin tablas (las migraciones nunca la crean). En Windows y Mac con Docker Desktop la dirección desde el contenedor es `host.docker.internal`; en un Linux sin Desktop agrega esto al servicio `api` del compose:
 

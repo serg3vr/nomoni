@@ -1,5 +1,7 @@
 <template>
   <q-page class="q-pa-md q-pb-xl page-content">
+    <QuickAddForm @saved="onReload" />
+
     <div class="row q-col-gutter-md q-mb-md">
       <div class="col-12 col-sm-4">
         <stat-card
@@ -14,7 +16,7 @@
           icon="savings"
           label="Saldo total"
           :value="fmtCents(totalBalance, currency)"
-          caption="Suma de tus monederos"
+          caption="Suma de tus billeteras"
         />
       </div>
       <div class="col-12 col-sm-4">
@@ -76,7 +78,7 @@
             Saldos por monedero
           </div>
           <div v-if="catalog.balances.length === 0" class="text-grey-7">
-            Aún no tienes monederos. Crea uno en la sección Monederos.
+            Aún no tienes billeteras. Crea una en la sección Billeteras.
           </div>
           <div
             v-for="balance in catalog.balances"
@@ -114,9 +116,6 @@
         class="q-mt-sm"
       />
     </q-card>
-
-    <!-- place QPageSticky at end of page -->
-    <QuickAddForm @saved="onReload" />
   </q-page>
 </template>
 

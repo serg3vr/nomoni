@@ -1,37 +1,19 @@
 <template>
   <q-page class="q-pa-md q-pb-xl page-content">
-    <q-btn
-      color="primary"
-      icon="add"
-      label="Nuevo monedero"
-      no-caps
-      class="q-mb-md"
-      @click="dialog = true"
-    />
-
-    <div class="q-mb-md row q-col-gutter-sm">
-      <div v-for="balance in catalog.balances" :key="balance.id" class="col-6">
-        <q-card flat bordered class="q-pa-md">
-          <div class="text-caption text-grey-7 ellipsis">
-            {{ balance.name }}
-          </div>
-          <div
-            class="text-h6 text-weight-bold"
-            :class="balance.balance < 0 ? 'text-negative' : ''"
-          >
-            {{ fmtCents(balance.balance, currency) }}
-          </div>
-          <div class="text-caption text-grey-7">
-            Gastado: {{ fmtCents(balance.spent, currency) }}
-          </div>
-        </q-card>
-      </div>
+    <div class="row justify-end q-mb-md">
+      <q-btn
+        color="primary"
+        icon="add"
+        label="Nueva billetera"
+        no-caps
+        @click="dialog = true"
+      />
     </div>
 
     <q-card flat bordered>
       <q-list separator>
         <div v-if="catalog.wallets.length === 0" class="q-pa-md text-grey-7">
-          No tienes monederos.
+          No tienes billeteras.
         </div>
         <q-item v-for="wallet in catalog.wallets" :key="wallet.id">
           <q-item-section avatar>
@@ -63,7 +45,7 @@
 
     <q-dialog v-model="dialog" persistent>
       <q-card style="min-width: 320px">
-        <q-card-section class="text-h6">Nuevo monedero</q-card-section>
+        <q-card-section class="text-h6">Nueva billetera</q-card-section>
         <q-card-section class="q-gutter-md">
           <q-input v-model="form.name" filled label="Nombre" autofocus />
           <q-select

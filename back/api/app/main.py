@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, categories, transactions, wallets
+from app.routers import auth, categories, tags, transactions, wallets
 
 
 def create_app() -> FastAPI:
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(categories.router)
     app.include_router(wallets.router)
+    app.include_router(tags.router)
     app.include_router(transactions.router)
 
     @app.get("/")

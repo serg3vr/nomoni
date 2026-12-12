@@ -5,10 +5,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.category import Category, CATEGORY_TYPES
+from app.models.tag import Tag
 from app.models.user import User
 from app.models.wallet import Wallet, WALLET_TYPES
-from app.repositories import category_repository, wallet_repository
+from app.repositories import (
+    category_repository,
+    tag_repository,
+    wallet_repository,
+)
 from app.schemas.categories import CategoryCreate, CategoryUpdate
+from app.schemas.tags import TagCreate, TagUpdate
 from app.schemas.wallets import WalletCreate, WalletUpdate
 
 
@@ -239,3 +245,59 @@ async def _get_wallet_or_404(
     if wallet is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Wallet not found")
     return wallet
+
+
+# ---------------------------------------------------------------------------
+# tags
+# ---------------------------------------------------------------------------
+
+async def list_tags(db: AsyncSession, user: User) -> list[Tag]:
+    return await tag_repository.list_user(db, user.id)
+
+
+async def create_tag(db: AsyncSession, user: User, data: TagCreate) -> Tag:
+    if await tag_repository.name_exists(db, user.id, data.name):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Tag name already exists")
+    tag = Tag(user_id=user.id, name=data.name, created_by=user.id)
+    await tag_repository.add(db, tag)
+    await db.commit()
+    await db.refresh(tag)
+    return tag
+
+
+async def update_tag(
+    db: AsyncSession, user: User, tag_id: uuid.UUID, data: TagUpdate
+) -> Tag:
+    tag = await tag_repository.get(db, user.id, tag_id)
+    if tag is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Tag not found")
+
+    update = data.model_dump(exclude_unset=True)
+    if "name" in update and await tag_repository.name_exists(
+        db, user.id, update["name"], tag_id
+    ):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Tag name already exists")
+    # only touch fields that actually change: a no-op PATCH must not
+    # bump updated_at/updated_by
+    changed = {
+        field: value
+        for field, value in update.items()
+        if getattr(tag, field) != value
+    }
+    if not changed:
+        return tag
+    for field, value in changed.items():
+        setattr(tag, field, value)
+    tag.updated_by = user.id
+    await db.commit()
+    await db.refresh(tag)
+    return tag
+
+
+async def delete_tag(db: AsyncSession, user: User, tag_id: uuid.UUID) -> None:
+    tag = await tag_repository.get(db, user.id, tag_id)
+    if tag is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Tag not found")
+    # deleting a tag just unlinks it from transactions (cascade on the join table)
+    await tag_repository.delete(db, tag)
+    await db.commit()

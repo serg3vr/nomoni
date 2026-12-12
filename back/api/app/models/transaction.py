@@ -55,3 +55,5 @@ class Transaction(Base):
 
     category = relationship("Category")
     wallet = relationship("Wallet")
+    # eager-loaded so list endpoints never do per-row lazy queries
+    tags = relationship("Tag", secondary="transaction_tags", lazy="selectin")

@@ -38,6 +38,11 @@ export interface WalletBalance {
   balance: number;
 }
 
+export interface Tag {
+  id: string;
+  name: string;
+}
+
 export interface Transaction {
   id: string;
   amount: number;
@@ -45,6 +50,7 @@ export interface Transaction {
   category_id: string | null;
   wallet_id: string | null;
   occurred_at: string;
+  tags: Tag[];
 }
 
 export interface TransactionFilters {

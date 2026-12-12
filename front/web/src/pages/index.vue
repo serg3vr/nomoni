@@ -197,16 +197,18 @@ const mobileTab = ref(route.path);
 
 const tabs = [
   { to: "/", icon: "home", label: "Inicio" },
-  { to: "/transactions", icon: "receipt_long", label: "Movimientos" },
+  { to: "/transactions", icon: "receipt_long", label: "Transacciones" },
+  { to: "/wallets", icon: "account_balance_wallet", label: "Billeteras" },
   { to: "/categories", icon: "category", label: "Categorías" },
-  { to: "/wallets", icon: "account_balance_wallet", label: "Monederos" }
+  { to: "/tags", icon: "sell", label: "Etiquetas" }
 ];
 
 const titles: Record<string, string> = {
   "/": "Inicio",
-  "/transactions": "Movimientos",
+  "/transactions": "Transacciones",
   "/categories": "Categorías",
-  "/wallets": "Monederos",
+  "/wallets": "Billeteras",
+  "/tags": "Etiquetas",
   "/profile": "Configuración"
 };
 

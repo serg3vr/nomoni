@@ -1,13 +1,14 @@
 <template>
   <q-page class="q-pa-md q-pb-xl page-content">
-    <q-btn
-      color="primary"
-      icon="add"
-      label="Nueva categoría"
-      no-caps
-      class="q-mb-md"
-      @click="dialog = true"
-    />
+    <div class="row justify-end q-mb-md">
+      <q-btn
+        color="primary"
+        icon="add"
+        label="Nueva categoría"
+        no-caps
+        @click="dialog = true"
+      />
+    </div>
 
     <q-card flat bordered>
       <q-list separator>
@@ -36,16 +37,26 @@
             </q-item-label>
             <q-item-label v-if="category.hidden" caption> Oculta </q-item-label>
           </q-item-section>
-          <q-item-section v-if="!category.is_system" side>
-            <q-btn flat round dense icon="edit" @click="openEdit(category)" />
-            <q-btn
-              flat
-              round
-              dense
-              color="grey-7"
-              icon="delete"
-              @click="onDelete(category.id)"
-            />
+          <q-item-section side>
+            <div class="row items-center">
+              <q-btn
+                flat
+                round
+                dense
+                icon="edit"
+                aria-label="Editar categoría"
+                @click="openEdit(category)"
+              />
+              <q-btn
+                flat
+                round
+                dense
+                color="grey-7"
+                icon="delete"
+                aria-label="Eliminar categoría"
+                @click="onDelete(category)"
+              />
+            </div>
           </q-item-section>
         </q-item>
       </q-list>
@@ -125,7 +136,23 @@ async function onSave(): Promise<void> {
   }
 }
 
-async function onDelete(id: string): Promise<void> {
+function onDelete(category: Category): void {
+  $q.dialog({
+    title: "Eliminar categoría",
+    message: `¿Eliminar la categoría "${category.name}"? Si tiene movimientos asociados no podrá eliminarse.`,
+    ok: { label: "Eliminar", color: "negative", "no-caps": true },
+    cancel: {
+      label: "Cancelar",
+      color: "grey-7",
+      flat: true,
+      "no-caps": true
+    }
+  }).onOk(() => {
+    void doDelete(category.id);
+  });
+}
+
+async function doDelete(id: string): Promise<void> {
   try {
     await catalog.deleteCategory(id);
   } catch {

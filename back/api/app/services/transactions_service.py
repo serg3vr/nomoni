@@ -7,11 +7,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.category import Category
+from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.models.wallet import Wallet
 from app.repositories import (
     category_repository,
+    tag_repository,
     transaction_repository,
     wallet_repository,
 )
@@ -59,6 +61,7 @@ async def create_transaction(
     db: AsyncSession, user: User, data: TransactionCreate
 ) -> Transaction:
     await _validate_refs(db, user, data.category_id, data.wallet_id)
+    tags = await _validate_tags(db, user, data.tag_ids)
     txn = Transaction(
         user_id=user.id,
         category_id=data.category_id,
@@ -68,6 +71,7 @@ async def create_transaction(
         occurred_at=data.occurred_at or date.today(),
         created_by=user.id,
     )
+    txn.tags = tags
     await transaction_repository.add(db, txn)
     try:
         await db.commit()
@@ -95,6 +99,10 @@ async def update_transaction(
             update.get("category_id", txn.category_id),
             update.get("wallet_id", txn.wallet_id),
         )
+    tag_ids = update.pop("tag_ids", None)
+    tags = None
+    if tag_ids is not None:
+        tags = await _validate_tags(db, user, tag_ids)
     # only touch fields that actually change: a no-op PATCH must not
     # bump updated_at/updated_by
     changed = {
@@ -102,10 +110,12 @@ async def update_transaction(
         for field, value in update.items()
         if getattr(txn, field) != value
     }
-    if not changed:
+    if not changed and tags is None:
         return txn
     for field, value in changed.items():
         setattr(txn, field, value)
+    if tags is not None:
+        txn.tags = tags
     txn.updated_by = user.id
     try:
         await db.commit()
@@ -124,6 +134,18 @@ async def delete_transaction(
     txn = await get_transaction(db, user, txn_id)
     await transaction_repository.delete(db, txn)
     await db.commit()
+
+
+async def _validate_tags(
+    db: AsyncSession, user: User, tag_ids: list[uuid.UUID]
+) -> list[Tag]:
+    if not tag_ids:
+        return []
+    unique_ids = list(dict.fromkeys(tag_ids))
+    tags = await tag_repository.get_many(db, user.id, unique_ids)
+    if len(tags) != len(unique_ids):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Tag not found")
+    return tags
 
 
 async def _validate_refs(

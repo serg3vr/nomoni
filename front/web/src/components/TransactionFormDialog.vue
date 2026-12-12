@@ -69,7 +69,7 @@
               <q-select
                 v-model="walletId"
                 filled
-                label="Monedero"
+                label="Billetera"
                 :options="walletOptions"
                 option-value="id"
                 option-label="name"
@@ -77,6 +77,24 @@
                 map-options
                 clearable
               />
+            </div>
+            <div class="col-12">
+              <q-select
+                v-model="tagIds"
+                filled
+                label="Etiquetas"
+                :options="tagOptions"
+                option-value="id"
+                option-label="name"
+                emit-value
+                map-options
+                multiple
+                clearable
+              >
+                <template v-slot:prepend>
+                  <q-icon name="sell" />
+                </template>
+              </q-select>
             </div>
             <div class="col-12" align="right">
               <q-card-actions align="right">
@@ -138,6 +156,7 @@ const amount = ref("");
 const note = ref("");
 const categoryId = ref<string | null>(null);
 const walletId = ref<string | null>(null);
+const tagIds = ref<string[]>([]);
 /** ISO date (YYYY-MM-DD) internally, or null for "today". */
 const occurredAt = ref<string | null>(null);
 const loading = ref(false);
@@ -158,12 +177,14 @@ function fillFrom(txn: Transaction | null): void {
     note.value = txn.note ?? "";
     categoryId.value = txn.category_id;
     walletId.value = txn.wallet_id;
+    tagIds.value = txn.tags.map(t => t.id);
     occurredAt.value = txn.occurred_at.slice(0, 10);
   } else {
     amount.value = "";
     note.value = "";
     categoryId.value = null;
     walletId.value = null;
+    tagIds.value = [];
     occurredAt.value = null;
   }
 }
@@ -197,6 +218,8 @@ const walletOptions = computed(() =>
   )
 );
 
+const tagOptions = computed(() => catalog.tags.map(t => ({ id: t.id, name: t.name })));
+
 const displayDate = computed((): string | undefined =>
   occurredAt.value ? dayjs(occurredAt.value).format("DD/MM/YYYY") : undefined
 );
@@ -209,7 +232,8 @@ async function onSubmit(): Promise<void> {
       note: note.value || null,
       category_id: categoryId.value ?? null,
       wallet_id: walletId.value ?? null,
-      occurred_at: occurredAt.value ?? new Date().toISOString().slice(0, 10)
+      occurred_at: occurredAt.value ?? new Date().toISOString().slice(0, 10),
+      tag_ids: tagIds.value
     };
     loading.value = true;
     if (props.transaction) {

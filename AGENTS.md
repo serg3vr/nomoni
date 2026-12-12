@@ -11,7 +11,7 @@ Personal finance tracker monorepo. `back/api` = FastAPI + SQLAlchemy 2.0 (async)
 
 - Config is **fail-fast from `.env`** (`app/core/config.py`): copy `.env.dist` → `.env` first. `DATABASE_URL` and `JWT_SECRET` are required; nothing starts without them. Backend runs on port 8000.
 - Run tests without any database: `cd back/api && pytest` — `tests/conftest.py` overrides `get_db` with in-memory SQLite, so no Postgres and no Alembic needed. Single file: `pytest tests/test_auth.py`.
-- Alembic: `cd back/api && alembic upgrade head`. It reads `MIGRATION_DATABASE_URL` (DDL user) first and falls back to `DATABASE_URL` (CRUD-only, no-DDL user). Two-user pattern is intentional — after each migration the DDL user grants the app user access.
+- Alembic: `cd back/api && alembic upgrade head`. It reads `MIGRATION_DATABASE_URL` (DDL user) first and falls back to `DATABASE_URL` (CRUD-only, no-DDL user). Two-user pattern is intentional — **permissions are never applied by migrations**: they are granted once when creating the database, via `ddl.sql` at the repo root (edit its `<placeholders>`, run it as superuser). Structure in `0001`, seed in `0002` — nothing else.
 - Postgres is **not** containerized in the tracked compose (host DB via `host.docker.internal`). `docker compose up` from the repo root starts only the API; it mounts `./back/api` with uvicorn `--reload`, so edits hot-reload.
 - Layered structure: `routers/` → `services/` → `repositories/` → `models/`. Keep new endpoints in that pattern.
 - **`user_id` always comes from the JWT `sub`** (`deps.get_current_user`) — never accept it from the client. Tenancy is enforced by composite FKs `(user_id, id)`; touching another user's resource must return 404, not 403.

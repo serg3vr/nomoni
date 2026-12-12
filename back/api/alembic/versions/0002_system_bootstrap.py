@@ -25,6 +25,7 @@ SYSTEM_WALLETS = (
     ("PayPal", "DIGITAL"),
     ("Tarjeta de crédito", "CREDIT_CARD"),
 )
+STARTER_TAGS = ("Obligatorio", "Necesario", "Innecesario")
 
 
 def _hash(raw: str) -> str:
@@ -69,6 +70,13 @@ def upgrade() -> None:
             ).bindparams(id=uuid7(), uid=system_id, name=name, wtype=wallet_type)
         )
 
+    for name in STARTER_TAGS:
+        op.execute(
+            sa.text(
+                "insert into tags (id, user_id, name, created_by) values (:id, :uid, :name, :uid)"
+            ).bindparams(id=uuid7(), uid=system_id, name=name)
+        )
+
     # test user: regular USER with his own catalog copies (same shape the
     # register endpoint creates), ready to transact out of the box
     tester_id = uuid.uuid4()
@@ -91,7 +99,7 @@ def upgrade() -> None:
             sa.text(
                 """
                 insert into categories (id, created_by, user_id, name, type, is_system)
-                values (:id, :sid, :uid, :name, 'EXPENSE', true)
+                values (:id, :sid, :uid, :name, 'EXPENSE', false)
                 """
             ).bindparams(id=uuid7(), sid=system_id, uid=tester_id, name=name)
         )
@@ -101,11 +109,18 @@ def upgrade() -> None:
             sa.text(
                 """
                 insert into wallets (id, created_by, user_id, name, type, initial_balance, is_system)
-                values (:id, :sid, :uid, :name, :wtype, 0, true)
+                values (:id, :sid, :uid, :name, :wtype, 0, false)
                 """
             ).bindparams(id=uuid7(), sid=system_id, uid=tester_id, name=name, wtype=wallet_type)
 
 
+        )
+
+    for name in STARTER_TAGS:
+        op.execute(
+            sa.text(
+                "insert into tags (id, user_id, name, created_by) values (:id, :uid, :name, :sid)"
+            ).bindparams(id=uuid7(), uid=tester_id, sid=system_id, name=name)
         )
 
 

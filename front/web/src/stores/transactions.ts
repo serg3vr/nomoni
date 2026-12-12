@@ -26,6 +26,7 @@ export const useTransactionsStore = defineStore("transactions", () => {
     category_id?: string | null;
     wallet_id?: string | null;
     occurred_at?: string | null;
+    tag_ids?: string[];
   }): Promise<void> {
     await api.post<Transaction>("/transactions", payload);
     await fetch();
@@ -40,6 +41,7 @@ export const useTransactionsStore = defineStore("transactions", () => {
       category_id?: string | null;
       wallet_id?: string | null;
       occurred_at?: string;
+      tag_ids?: string[];
     }
   ): Promise<void> {
     await api.patch<Transaction>(`/transactions/${id}`, payload);

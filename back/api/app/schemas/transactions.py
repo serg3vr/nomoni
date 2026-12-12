@@ -3,6 +3,8 @@ from datetime import date
 
 from pydantic import BaseModel, Field
 
+from app.schemas.tags import TagOut
+
 
 class TransactionCreate(BaseModel):
     amount: int = Field(..., gt=0)  # cents (D14)
@@ -10,6 +12,7 @@ class TransactionCreate(BaseModel):
     category_id: uuid.UUID | None = None
     wallet_id: uuid.UUID | None = None
     occurred_at: date | None = None
+    tag_ids: list[uuid.UUID] = []
 
 
 class TransactionUpdate(BaseModel):
@@ -18,6 +21,8 @@ class TransactionUpdate(BaseModel):
     category_id: uuid.UUID | None = None
     wallet_id: uuid.UUID | None = None
     occurred_at: date | None = None
+    # None = leave tags untouched; [] = remove all tags
+    tag_ids: list[uuid.UUID] | None = None
 
 
 class TransactionOut(BaseModel):
@@ -27,3 +32,4 @@ class TransactionOut(BaseModel):
     category_id: uuid.UUID | None
     wallet_id: uuid.UUID | None
     occurred_at: date
+    tags: list[TagOut] = []

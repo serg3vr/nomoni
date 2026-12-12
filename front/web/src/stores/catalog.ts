@@ -1,12 +1,13 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { api } from "@/boot/axios";
-import type { Category, Wallet, WalletBalance } from "@/types/api";
+import type { Category, Tag, Wallet, WalletBalance } from "@/types/api";
 
 export const useCatalogStore = defineStore("catalog", () => {
   const categories = ref<Category[]>([]);
   const wallets = ref<Wallet[]>([]);
   const balances = ref<WalletBalance[]>([]);
+  const tags = ref<Tag[]>([]);
   const loaded = ref(false);
 
   const activeCategories = computed(() =>
@@ -14,14 +15,16 @@ export const useCatalogStore = defineStore("catalog", () => {
   );
 
   async function load(): Promise<void> {
-    const [cats, walls, bals] = await Promise.all([
+    const [cats, walls, bals, tgs] = await Promise.all([
       api.get<Category[]>("/categories"),
       api.get<Wallet[]>("/wallets"),
-      api.get<WalletBalance[]>("/wallets/balances")
+      api.get<WalletBalance[]>("/wallets/balances"),
+      api.get<Tag[]>("/tags")
     ]);
     categories.value = cats.data;
     wallets.value = walls.data;
     balances.value = bals.data;
+    tags.value = tgs.data;
     loaded.value = true;
   }
 
@@ -82,10 +85,28 @@ export const useCatalogStore = defineStore("catalog", () => {
     balances.value = balances.value.filter(b => b.id !== id);
   }
 
+  async function addTag(payload: { name: string }): Promise<void> {
+    const { data } = await api.post<Tag>("/tags", payload);
+    tags.value.push(data);
+    tags.value.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async function updateTag(id: string, payload: { name?: string }): Promise<void> {
+    const { data } = await api.patch<Tag>(`/tags/${id}`, payload);
+    const idx = tags.value.findIndex(t => t.id === id);
+    if (idx >= 0) tags.value[idx] = data;
+  }
+
+  async function deleteTag(id: string): Promise<void> {
+    await api.delete(`/tags/${id}`);
+    tags.value = tags.value.filter(t => t.id !== id);
+  }
+
   return {
     categories,
     wallets,
     balances,
+    tags,
     loaded,
     activeCategories,
     load,
@@ -95,6 +116,9 @@ export const useCatalogStore = defineStore("catalog", () => {
     deleteCategory,
     addWallet,
     updateWallet,
-    deleteWallet
+    deleteWallet,
+    addTag,
+    updateTag,
+    deleteTag
   };
 });

@@ -1,13 +1,13 @@
 <template>
-  <q-btn
-    v-if="$q.screen.gt.sm"
-    color="primary"
-    icon="add"
-    label="Registrar gasto"
-    no-caps
-    class="q-mt-lg"
-    @click="dialog = true"
-  />
+  <div v-if="$q.screen.gt.sm" class="row justify-end q-mb-md">
+    <q-btn
+      color="primary"
+      icon="add"
+      label="Registrar gasto"
+      no-caps
+      @click="dialog = true"
+    />
+  </div>
 
   <q-page-sticky v-else position="bottom-right" :offset="[20, 20]">
     <q-btn

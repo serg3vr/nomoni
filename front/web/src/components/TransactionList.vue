@@ -21,6 +21,19 @@
             <span v-if="!txn.category_id"> · Pendiente de clasificar</span>
             <span v-if="walletLabel(txn)"> · {{ walletLabel(txn) }}</span>
           </q-item-label>
+          <q-item-label v-if="txn.tags.length > 0" caption>
+            <q-chip
+              v-for="tag in txn.tags"
+              :key="tag.id"
+              dense
+              size="9px"
+              color="grey-3"
+              text-color="grey-8"
+              class="q-my-none"
+            >
+              {{ tag.name }}
+            </q-chip>
+          </q-item-label>
         </q-item-section>
         <q-item-section side>
           <q-item-label class="text-negative text-weight-medium">

@@ -12,10 +12,12 @@ from app.core.security import (
     verify_password,
 )
 from app.models.category import Category
+from app.models.tag import Tag
 from app.models.user import User
 from app.models.wallet import Wallet
 from app.repositories import (
     category_repository,
+    tag_repository,
     user_repository,
     wallet_repository,
 )
@@ -80,7 +82,11 @@ async def update_profile(db: AsyncSession, user: User, data: UserUpdate) -> User
 async def _seed_catalog_copies(
     db: AsyncSession, new_user: User
 ) -> None:
-    """Copy the system user's master catalog into the new user (D10)."""
+    """Copy the system user's master catalog into the new user (D10).
+
+    Copies are regular rows (is_system=False): the user owns them and may
+    edit or delete them freely.
+    """
     system_user = await user_repository.get_by_email(db, settings.system_user_email)
     if system_user is None:
         return
@@ -92,7 +98,7 @@ async def _seed_catalog_copies(
                 name=template.name,
                 type=template.type,
                 color=template.color,
-                is_system=True,
+                is_system=False,
                 created_by=template.created_by,
             )
         )
@@ -104,7 +110,16 @@ async def _seed_catalog_copies(
                 name=template.name,
                 type=template.type,
                 initial_balance=template.initial_balance,
-                is_system=True,
+                is_system=False,
+                created_by=template.created_by,
+            )
+        )
+
+    for template in await tag_repository.list_system_templates(db, system_user.id):
+        db.add(
+            Tag(
+                user_id=new_user.id,
+                name=template.name,
                 created_by=template.created_by,
             )
         )

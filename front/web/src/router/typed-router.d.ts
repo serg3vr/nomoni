@@ -39,6 +39,7 @@ declare module 'vue-router/auto-routes' {
       | '//(index)'
       | '//categories'
       | '//profile'
+      | '//tags'
       | '//transactions'
       | '//wallets'
     >,
@@ -59,6 +60,13 @@ declare module 'vue-router/auto-routes' {
     '//profile': RouteRecordInfo<
       '//profile',
       '/profile',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//tags': RouteRecordInfo<
+      '//tags',
+      '/tags',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -125,6 +133,7 @@ declare module 'vue-router/auto-routes' {
         | '//(index)'
         | '//categories'
         | '//profile'
+        | '//tags'
         | '//transactions'
         | '//wallets'
       views:
@@ -151,6 +160,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index/profile.vue': {
       routes:
         | '//profile'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/tags.vue': {
+      routes:
+        | '//tags'
       views:
         | never
       pathParamNames:
