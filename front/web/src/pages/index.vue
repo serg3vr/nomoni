@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header class="app-header bg-grey-2 text-grey-9">
+    <q-header class="app-header">
       <q-toolbar>
         <q-btn
           flat
@@ -13,6 +13,14 @@
         <q-toolbar-title>
           <span class="text-weight-bold">{{ title }}</span>
         </q-toolbar-title>
+        <q-btn
+          flat
+          dense
+          round
+          :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+          aria-label="Cambiar modo claro/oscuro"
+          @click="toggleDark"
+        />
         <q-btn flat no-caps dense class="rounded-borders" @click.stop>
           <q-avatar size="32px" color="primary" text-color="white">
             <span class="text-caption text-weight-bold">{{ initials }}</span>
@@ -78,7 +86,7 @@
       v-model="drawerOpen"
       show-if-above
       bordered
-      class="bg-white column"
+      class="app-drawer column"
     >
       <div class="q-pa-md row items-center q-gutter-sm">
         <q-avatar
@@ -102,7 +110,7 @@
           clickable
           v-ripple
           :active="route.path === item.to"
-          active-class="bg-grey-2 text-grey-9 app-active-item"
+          active-class="app-active-item"
           class="rounded-borders q-py-sm"
           @click="router.push(item.to)"
         >
@@ -124,7 +132,7 @@
           clickable
           v-ripple
           :active="route.path === '/profile'"
-          active-class="bg-grey-2 text-grey-9 app-active-item"
+          active-class="app-active-item"
           class="rounded-borders q-py-sm"
           @click="router.push('/profile')"
         >
@@ -151,7 +159,7 @@
       <router-view />
     </q-page-container>
 
-    <q-footer v-if="$q.screen.lt.md" class="bg-grey-1 border-top">
+    <q-footer v-if="$q.screen.lt.md" class="app-footer border-top">
       <q-tabs
         v-model="mobileTab"
         no-caps
@@ -226,6 +234,12 @@ if (auth.isLoggedIn && !auth.user) {
       router.push("/auth/login");
     });
   });
+}
+
+function toggleDark(): void {
+  const next = !$q.dark.isActive;
+  $q.dark.set(next);
+  localStorage.setItem("nomoni_dark", next ? "1" : "0");
 }
 
 function onLogout(): void {

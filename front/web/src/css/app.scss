@@ -9,8 +9,60 @@
 //   margin: 0 auto;
 // }
 
+// custom surfaces carry their own light/dark styling (no Quasar color
+// utilities here: they compile with !important and would beat the dark rules)
 .app-header {
   border-bottom: 1px solid $grey-3;
+  background: $grey-2;
+  color: $grey-9;
+}
+
+.app-drawer {
+  background: #fff;
+}
+
+.app-footer {
+  background: $grey-1;
+}
+
+.app-active-item {
+  background: $grey-2;
+  color: $grey-9;
+}
+
+// dark mode: Quasar darkens the body background/text on its own, but cards,
+// menus, date pickers and filled fields keep hardcoded light backgrounds
+body.body--dark {
+  .app-header {
+    background: $dark;
+    color: #fff;
+    border-bottom-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .app-drawer,
+  .app-footer {
+    background: $dark-page;
+  }
+
+  .app-active-item {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  .q-card,
+  .q-menu,
+  .q-date {
+    background: $dark;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .q-field--filled .q-field__control {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .q-field--filled .q-field__label {
+    color: rgba(255, 255, 255, 0.6);
+  }
 }
 
 // .brand-avatar {
