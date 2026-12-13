@@ -1,0 +1,40 @@
+# Auto-deploy del backend al Linode.
+#
+# Se dispara en cada push a `master` que toque archivos del backend
+# (un cambio solo de frontend no despacha deploys del server al bulto).
+#
+# La llave privada está en el secret SSH_PRIVATE_KEY y su pública vive en
+# el authorized_keys del Linode con `command=` + `restrict`: el server
+# SOLO ejecuta el comando forzado (git pull + rebuild + migraciones),
+# ignore el script que se envíe desde aquí — esa es la barrera real.
+name: deploy-backend
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "back/**"
+      - "docker/**"
+      - "docker-compose.prod.yml"
+      - ".github/workflows/deploy-backend.yml"
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false # no abandonar un deploy a mitad de migración
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH → git pull + rebuild API + migraciones
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.LINODE_HOST }}
+          username: ${{ secrets.LINODE_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # Documentativo: el server impone su propio comando forzado.
+          script: |
+            cd /opt/nomoni
+            git pull --ff-only
+            docker compose -f docker-compose.prod.yml up -d --build api
+            docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head

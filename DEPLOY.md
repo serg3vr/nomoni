@@ -179,6 +179,36 @@ gunzip -c nomoni-2026-12-13.sql.gz | docker compose -f docker-compose.prod.yml e
 
 ## 10. Actualizaciones futuras
 
+### 10a. Auto-deploy (workflow montado, flujo normal)
+
+Con `.github/workflows/deploy-backend.yml` versionado, el flujo de releases es:
+
+```
+trabajas en development → merge a master → push
+   • Netlify redeployea el frontend (production branch = master, automático)
+   • Actions entra al Linode: git pull + rebuild API + alembic upgrade head
+```
+
+Setup que se hizo una sola vez (referencia):
+
+1. **Llave de Actions en el Linode**:
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/actions -N ""
+   command='command="cd /opt/nomoni && git pull --ff-only && docker compose -f docker-compose.prod.yml up -d --build api && docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head",restrict'
+   echo "$command $(cat ~/.ssh/actions.pub)" >> ~/.ssh/authorized_keys
+   ```
+   El `command=`+`restrict` hace que la llave solo pueda ejecutar ESE comando
+   exacto — sin shell, sin port-forwarding, sin nada más.
+2. **Secrets en GitHub** (repo → Settings → Secrets and variables → Actions):
+   - `SSH_PRIVATE_KEY`: contenido de `~/.ssh/actions` (la privada, completa).
+   - `LINODE_HOST`: la IP del Linode. `LINODE_USER`: `root`.
+3. **El Linode escucha `master`**: `cd /opt/nomoni && git fetch && git checkout master`.
+
+Nota: con el comando forzado, el `script:` del workflow es ignorado por el
+server — el comando de `authorized_keys` es la única verdad que corre.
+
+### 10b. Deploy manual (sin Actions)
+
 ```bash
 cd /opt/nomoni
 git pull
