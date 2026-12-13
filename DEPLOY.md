@@ -93,15 +93,23 @@ Ojo: el host es `db` (nombre del servicio en compose), **no** `host.docker.inter
 docker compose -f docker-compose.prod.yml up -d db
 ```
 
-## 5. Roles y permisos
+## 5. Roles y permisos (script, sin editar nada a mano)
 
-Edita `ddl.sql` (raíz del repo) reemplazando los `<placeholders>` por tus
-usuarios reales (los mismos del `.env`) y ejecútalo:
+El script lee los usuarios y contraseñas **directamente de `back/api/.env`**
+(las URLs de conexión), crea los roles si no existen y sincroniza sus
+contraseñas si ya existen (rotación sin editar SQL), y luego aplica los
+permisos de `ddl.sql` con los nombres reales:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec -T db \
-  psql -U postgres -d nomoni < ddl.sql
+bash scripts/db-setup.sh
 ```
+
+Output esperado: `[db-setup] rol 'nomonim' creado`, `rol 'nomoniu' creado`,
+seguido de las líneas `ALTER DATABASE`/`GRANT` y el cierre
+`[db-setup] roles y permisos listos.`
+
+Es idempotente: re-ejecutarlo no falla ni duplica nada. `ddl.sql` nunca se
+edita a mano ni ve contraseñas (está versionado; solo lleva placeholders).
 
 ## 6. API + migraciones
 
