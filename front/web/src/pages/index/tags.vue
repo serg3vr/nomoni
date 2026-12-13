@@ -6,7 +6,7 @@
         icon="add"
         label="Nueva etiqueta"
         no-caps
-        @click="dialog = true"
+        @click="openCreate"
       />
     </div>
 
@@ -97,6 +97,12 @@ function closeDialog(): void {
   dialog.value = false;
   editingId.value = null;
   form.value = { name: "" };
+}
+
+function openCreate(): void {
+  editingId.value = null;
+  form.value = { name: "" };
+  dialog.value = true;
 }
 
 async function onSave(): Promise<void> {

@@ -71,7 +71,7 @@ export const useCatalogStore = defineStore("catalog", () => {
 
   async function updateWallet(
     id: string,
-    payload: { name?: string; hidden?: boolean; initial_balance?: number }
+    payload: { name?: string; type?: string; hidden?: boolean; initial_balance?: number }
   ): Promise<void> {
     const { data } = await api.patch<Wallet>(`/wallets/${id}`, payload);
     const idx = wallets.value.findIndex(w => w.id === id);
