@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_hello() -> None:
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "Hola Mundo"}
+    assert response.json() == {"message": "Hello world"}
 
 
 def test_health() -> None:
