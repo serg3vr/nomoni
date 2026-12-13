@@ -3,7 +3,11 @@
 node_modules
 
 # .env files
+# targets de API se versionan (sin secretos, solo URLs públicas);
+# overrides personales van en .env.local (sigue ignorado)
 .env*
+!.env.development
+!.env.production
 
 # Quasar core related directories
 .quasar

@@ -2,7 +2,10 @@ import { defineBoot } from "#q-app";
 import axios from "axios";
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api"
+  // Vite dev: /api -> proxy hacia localhost:8000.
+  // Netlify: /api -> proxy hacia el Linode (public/_redirects).
+  // Con dominio propio de API: configurar QCLI_API_URL en .env.production.
+  baseURL: import.meta.env.QCLI_API_URL || "/api"
 });
 
 api.interceptors.request.use(config => {

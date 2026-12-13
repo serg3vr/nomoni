@@ -1,0 +1,8 @@
+# Reglas de Netlify (se copian al build dentro de public/).
+# Deben ir ANTES del fallback de SPA.
+
+# Proxy de API hacia el backend en el Linode (sin CORS ni mixed content):
+/api/*    http://TU_IP_DEL_LINODE:8000/:splat    200!
+
+# SPA fallback: rutas del cliente (ej. /transactions) resuelven a index.html
+/*    /index.html    200

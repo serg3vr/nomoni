@@ -1,0 +1,17 @@
+# Production image: API + Alembic (migrations run inside the container).
+# Dev keeps using docker/Dockerfile (hot reload, no alembic inside).
+FROM python:3.13-slim
+
+WORKDIR /srv
+
+COPY back/api/requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY back/api/app app
+COPY back/api/alembic alembic
+COPY back/api/alembic.ini alembic.ini
+
+EXPOSE 8000
+
+# 2 workers fit a 1-2GB Linode; drop to 1 if RAM is tight
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

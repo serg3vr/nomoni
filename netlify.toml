@@ -1,0 +1,8 @@
+# Netlify build config.
+# Las reglas de rutas (proxy /api + SPA fallback) viven en front/web/public/_redirects,
+# que Quasar copia dentro del build — una sola fuente de verdad.
+
+[build]
+  base = "front/web"
+  command = "npm run build:prod"
+  publish = "dist/spa"

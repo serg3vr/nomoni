@@ -55,6 +55,16 @@ export default defineConfig(ctx => {
       // minify: false,
       // distDir
 
+      env: {
+        // PROD=true (o npm run build:prod) añade .env.production:
+        // el build apunta a la API de producción. Sin la bandera, solo
+        // .env.development. Quasar no carga estos archivos por sí solo.
+        file:
+          process.env.PROD === "true"
+            ? [".env.development", ".env.production"]
+            : [".env.development"]
+      },
+
       // extendViteConf (viteConf) {},
       // viteVuePluginOptions: {},
 

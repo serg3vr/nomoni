@@ -1,0 +1,40 @@
+# Production stack: containerized Postgres + API (no hot reload, no code mounts).
+# Frontend lives on Netlify (see netlify.toml) and proxies /api/* to the API port.
+#
+# Sensitive values come from back/api/.env (gitignored). In production it must
+# also define POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB — see DEPLOY.md.
+#
+# Inside the compose network the database host is `db` (the service name):
+#   DATABASE_URL=postgresql+asyncpg://<crud_user>:<pass>@db:5432/<db_name>
+#   MIGRATION_DATABASE_URL=postgresql+asyncpg://<ddl_user>:<pass>@db:5432/<db_name>
+
+services:
+  db:
+    container_name: nomoni-postgres
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: back/api/.env
+    volumes:
+      - nomoni_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    # NEVER publish 5432: only the api service reaches the database.
+
+  api:
+    container_name: nomoni-api
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.prod
+    ports:
+      - "8000:8000"  # reached by the Netlify /api/* proxy; firewall-managed
+    restart: unless-stopped
+    env_file: back/api/.env
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  nomoni_pgdata:
