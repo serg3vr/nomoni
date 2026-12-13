@@ -15,6 +15,11 @@ class UserUpdate(BaseModel):
     currency: str | None = None
 
 
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=72)
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

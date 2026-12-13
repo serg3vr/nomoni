@@ -55,6 +55,14 @@ export const useAuthStore = defineStore("auth", () => {
     $q.notify({ type: "positive", message: "Perfil actualizado" });
   }
 
+  async function changePassword(payload: {
+    current_password: string;
+    new_password: string;
+  }): Promise<void> {
+    await api.post("/auth/me/password", payload);
+    $q.notify({ type: "positive", message: "Contraseña actualizada" });
+  }
+
   function logout(): void {
     token.value = null;
     user.value = null;
@@ -69,6 +77,7 @@ export const useAuthStore = defineStore("auth", () => {
     register,
     fetchMe,
     updateProfile,
+    changePassword,
     logout
   };
 });

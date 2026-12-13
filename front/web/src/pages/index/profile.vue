@@ -32,6 +32,37 @@
       </q-form>
     </q-card>
 
+    <q-card flat bordered class="q-pa-md q-mb-md">
+      <div class="text-subtitle1 text-weight-medium q-mb-sm">Seguridad</div>
+      <q-form class="q-gutter-md" @submit="onChangePassword">
+        <q-input
+          v-model="pwd.current"
+          filled
+          type="password"
+          label="Contraseña actual"
+        />
+        <q-input
+          v-model="pwd.next"
+          filled
+          type="password"
+          label="Nueva contraseña (mínimo 8 caracteres)"
+        />
+        <q-input
+          v-model="pwd.confirm"
+          filled
+          type="password"
+          label="Repetir nueva contraseña"
+        />
+        <q-btn
+          color="primary"
+          label="Actualizar contraseña"
+          type="submit"
+          no-caps
+          :loading="changing"
+        />
+      </q-form>
+    </q-card>
+
     <q-btn
       flat
       color="negative"
@@ -47,14 +78,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useQuasar } from "quasar";
 import { useAuthStore } from "@/stores/auth";
 
 const router = useRouter();
 const auth = useAuthStore();
+const $q = useQuasar();
 
 const currencies = ["MXN", "USD", "EUR"];
 const form = ref({ name: "", currency: "MXN" });
 const saving = ref(false);
+const pwd = ref({ current: "", next: "", confirm: "" });
+const changing = ref(false);
 
 const initials = computed(() => {
   const name = auth.user?.name || auth.user?.email || "?";
@@ -79,6 +114,41 @@ async function onSave(): Promise<void> {
     if (needsFetch) await auth.fetchMe();
   } finally {
     saving.value = false;
+  }
+}
+
+function apiErrorMessage(err: unknown, fallback: string): string {
+  const detail = (err as { response?: { data?: { detail?: string } } })
+    ?.response?.data?.detail;
+  return detail || fallback;
+}
+
+async function onChangePassword(): Promise<void> {
+  if (pwd.value.next.length < 8) {
+    $q.notify({
+      type: "negative",
+      message: "La nueva contraseña debe tener al menos 8 caracteres"
+    });
+    return;
+  }
+  if (pwd.value.next !== pwd.value.confirm) {
+    $q.notify({ type: "negative", message: "Las contraseñas no coinciden" });
+    return;
+  }
+  changing.value = true;
+  try {
+    await auth.changePassword({
+      current_password: pwd.value.current,
+      new_password: pwd.value.next
+    });
+    pwd.value = { current: "", next: "", confirm: "" };
+  } catch (err) {
+    $q.notify({
+      type: "negative",
+      message: apiErrorMessage(err, "No se pudo actualizar la contraseña")
+    });
+  } finally {
+    changing.value = false;
   }
 }
 

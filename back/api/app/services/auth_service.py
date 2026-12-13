@@ -21,7 +21,7 @@ from app.repositories import (
     user_repository,
     wallet_repository,
 )
-from app.schemas.auth import Token, UserCreate, UserUpdate
+from app.schemas.auth import PasswordChange, Token, UserCreate, UserUpdate
 
 
 async def register(db: AsyncSession, data: UserCreate) -> Token:
@@ -77,6 +77,18 @@ async def update_profile(db: AsyncSession, user: User, data: UserUpdate) -> User
     user.updated_by = user.id
     await db.commit()
     return user
+
+
+async def change_password(
+    db: AsyncSession, user: User, data: PasswordChange
+) -> None:
+    if not verify_password(data.current_password, user.password_hash):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Current password is incorrect"
+        )
+    user.password_hash = hash_password(data.new_password)
+    user.updated_by = user.id
+    await db.commit()
 
 
 async def _seed_catalog_copies(

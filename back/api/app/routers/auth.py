@@ -7,7 +7,7 @@ from app.deps import get_current_user
 from app.services import auth_service
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.auth import Token, UserCreate, UserOut, UserUpdate
+from app.schemas.auth import PasswordChange, Token, UserCreate, UserOut, UserUpdate
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -40,3 +40,12 @@ async def update_me(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> User:
     return await auth_service.update_profile(db, user, data)
+
+
+@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(
+    data: PasswordChange,
+    user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    await auth_service.change_password(db, user, data)

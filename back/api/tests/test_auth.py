@@ -99,3 +99,56 @@ async def test_patch_me_updates_profile(client):
     )
     assert response.status_code == 200
     assert response.json()["currency"] == "COP"
+
+
+async def test_change_password_wrong_current_rejected(client):
+    register = await client.post(
+        "/auth/register",
+        json={"email": "g@mail.com", "password": "secreta123"},
+    )
+    headers = {"Authorization": f"Bearer {register.json()['access_token']}"}
+    response = await client.post(
+        "/auth/me/password",
+        json={"current_password": "incorrecta", "new_password": "nuevaclavesegura1"},
+        headers=headers,
+    )
+    assert response.status_code == 400
+
+
+async def test_change_password_updates_and_relogins(client):
+    register = await client.post(
+        "/auth/register",
+        json={"email": "h@mail.com", "password": "secreta123"},
+    )
+    headers = {"Authorization": f"Bearer {register.json()['access_token']}"}
+    response = await client.post(
+        "/auth/me/password",
+        json={"current_password": "secreta123", "new_password": "nuevaclavesegura1"},
+        headers=headers,
+    )
+    assert response.status_code == 204
+
+    login = await client.post(
+        "/auth/login",
+        data={"username": "h@mail.com", "password": "nuevaclavesegura1"},
+    )
+    assert login.status_code == 200
+    old_login = await client.post(
+        "/auth/login",
+        data={"username": "h@mail.com", "password": "secreta123"},
+    )
+    assert old_login.status_code == 401
+
+
+async def test_change_password_requires_min_length(client):
+    register = await client.post(
+        "/auth/register",
+        json={"email": "i@mail.com", "password": "secreta123"},
+    )
+    headers = {"Authorization": f"Bearer {register.json()['access_token']}"}
+    response = await client.post(
+        "/auth/me/password",
+        json={"current_password": "secreta123", "new_password": "corta"},
+        headers=headers,
+    )
+    assert response.status_code == 422
