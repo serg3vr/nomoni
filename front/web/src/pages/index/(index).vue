@@ -3,15 +3,23 @@
     <QuickAddForm @saved="onReload" />
 
     <div class="row q-col-gutter-md q-mb-md">
-      <div class="col-12 col-sm-4">
+      <div class="col-12 col-sm-3">
         <stat-card
           icon="payments"
           label="Gasto del mes"
           :value="fmtCents(monthTotal, currency)"
-          :caption="`${transactions.items.length} movimientos`"
+          :caption="`${expenseCount} egresos`"
         />
       </div>
-      <div class="col-12 col-sm-4">
+      <div class="col-12 col-sm-3">
+        <stat-card
+          icon="trending_up"
+          label="Ingreso del mes"
+          :value="fmtCents(incomeTotal, currency)"
+          :caption="`${incomeCount} ingresos`"
+        />
+      </div>
+      <div class="col-12 col-sm-3">
         <stat-card
           icon="savings"
           label="Saldo total"
@@ -19,12 +27,12 @@
           caption="Suma de tus billeteras"
         />
       </div>
-      <div class="col-12 col-sm-4">
+      <div class="col-12 col-sm-3">
         <stat-card
           icon="account_balance_wallet"
           label="Sin clasificar"
           :value="fmtCents(pendingTotal, currency)"
-          caption="Gastos del mes pendientes"
+          caption="Egresos del mes pendientes"
         />
       </div>
     </div>
@@ -140,7 +148,11 @@ const currentMonthLabel = computed(() =>
 );
 
 const monthTotal = ref(0);
+const incomeTotal = ref(0);
 const pendingTotal = ref(0);
+
+const expenseCount = ref(0);
+const incomeCount = ref(0);
 
 const totalBalance = computed(() =>
   catalog.balances.reduce((sum, b) => sum + b.balance, 0)
@@ -149,7 +161,7 @@ const totalBalance = computed(() =>
 const categoryBreakdown = computed(() => {
   const byCategory = new Map<string, number>();
   for (const txn of transactions.items) {
-    if (!txn.category_id) continue;
+    if (txn.type !== "EXPENSE" || !txn.category_id) continue;
     byCategory.set(
       txn.category_id,
       (byCategory.get(txn.category_id) || 0) + txn.amount
@@ -174,8 +186,13 @@ async function onReload(): Promise<void> {
     year: now.getFullYear(),
     month: now.getMonth() + 1
   });
-  monthTotal.value = transactions.items.reduce((sum, t) => sum + t.amount, 0);
-  pendingTotal.value = transactions.items
+  const expenses = transactions.items.filter(t => t.type === "EXPENSE");
+  const incomes = transactions.items.filter(t => t.type === "INCOME");
+  monthTotal.value = expenses.reduce((sum, t) => sum + t.amount, 0);
+  incomeTotal.value = incomes.reduce((sum, t) => sum + t.amount, 0);
+  expenseCount.value = expenses.length;
+  incomeCount.value = incomes.length;
+  pendingTotal.value = expenses
     .filter(t => !t.category_id)
     .reduce((sum, t) => sum + t.amount, 0);
 }

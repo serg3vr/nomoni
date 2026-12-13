@@ -8,6 +8,7 @@ from app.schemas.tags import TagOut
 
 class TransactionCreate(BaseModel):
     amount: int = Field(..., gt=0)  # cents (D14)
+    type: str = "EXPENSE"
     note: str | None = Field(default=None, max_length=500)
     category_id: uuid.UUID | None = None
     wallet_id: uuid.UUID | None = None
@@ -17,6 +18,7 @@ class TransactionCreate(BaseModel):
 
 class TransactionUpdate(BaseModel):
     amount: int | None = Field(default=None, gt=0)
+    type: str | None = None
     note: str | None = Field(default=None, max_length=500)
     category_id: uuid.UUID | None = None
     wallet_id: uuid.UUID | None = None
@@ -28,6 +30,7 @@ class TransactionUpdate(BaseModel):
 class TransactionOut(BaseModel):
     id: uuid.UUID
     amount: int
+    type: str
     note: str | None
     category_id: uuid.UUID | None
     wallet_id: uuid.UUID | None

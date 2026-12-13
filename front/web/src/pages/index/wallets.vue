@@ -63,6 +63,9 @@
             filled
             label="Saldo inicial (opcional)"
             inputmode="decimal"
+            :rules="[
+              val => !val || /^\d+(\.\d{1,2})?$/.test(val) || 'Usa máximo 2 decimales'
+            ]"
           />
         </q-card-section>
         <q-card-actions align="right">

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.category import Category
 from app.models.tag import Tag
-from app.models.transaction import Transaction
+from app.models.transaction import TRANSACTION_TYPES, Transaction
 from app.models.user import User
 from app.models.wallet import Wallet
 from app.repositories import (
@@ -60,11 +60,16 @@ async def get_transaction(
 async def create_transaction(
     db: AsyncSession, user: User, data: TransactionCreate
 ) -> Transaction:
-    await _validate_refs(db, user, data.category_id, data.wallet_id)
+    if data.type not in TRANSACTION_TYPES:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid transaction type")
+    # income never carries a category (categories are EXPENSE-only in the MVP)
+    category_id = data.category_id if data.type == "EXPENSE" else None
+    await _validate_refs(db, user, category_id, data.wallet_id)
     tags = await _validate_tags(db, user, data.tag_ids)
     txn = Transaction(
         user_id=user.id,
-        category_id=data.category_id,
+        type=data.type,
+        category_id=category_id,
         wallet_id=data.wallet_id,
         amount=data.amount,
         note=data.note,
@@ -92,7 +97,13 @@ async def update_transaction(
 ) -> Transaction:
     txn = await get_transaction(db, user, txn_id)
     update = data.model_dump(exclude_unset=True)
-    if "category_id" in update or "wallet_id" in update:
+    new_type = update.get("type", txn.type)
+    if new_type not in TRANSACTION_TYPES:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid transaction type")
+    if new_type == "INCOME":
+        # income never carries a category
+        update["category_id"] = None
+    elif "category_id" in update or "wallet_id" in update or "type" in update:
         await _validate_refs(
             db,
             user,

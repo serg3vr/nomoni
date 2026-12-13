@@ -2,11 +2,23 @@
   <q-dialog v-model="show" persistent>
     <q-card style="min-width: 340px">
       <q-card-section class="text-h6">
-        {{ isEdit ? "Editar movimiento" : "Registrar gasto" }}
+        {{ isEdit ? "Editar transacción" : "Nueva transacción" }}
       </q-card-section>
       <q-card-section>
         <q-form @submit="onSubmit" greedy>
           <div class="row q-col-gutter-md">
+            <div class="col-12">
+              <q-btn-toggle
+                v-model="type"
+                no-caps
+                spread
+                class="app-type-toggle"
+                :options="[
+                  { label: 'Egreso', value: 'EXPENSE', icon: 'north_east' },
+                  { label: 'Ingreso', value: 'INCOME', icon: 'south_east' }
+                ]"
+              />
+            </div>
             <div class="col-12 col-sm-6">
               <q-input
                 v-model="amount"
@@ -16,6 +28,7 @@
                 lazy-rules
                 :rules="[
                   val => (val && val.length > 0) || 'Ingresa el monto',
+                  val => /^\d+(\.\d{1,2})?$/.test(val) || 'Usa máximo 2 decimales',
                   val => !Number.isNaN(Number(val)) || 'Monto inválido',
                   val => Number(val) > 0 || 'El monto debe ser mayor a 0'
                 ]"
@@ -52,7 +65,7 @@
                 </q-popup-proxy>
               </q-select>
             </div>
-            <div class="col-12 col-sm-6">
+            <div v-if="type === 'EXPENSE'" class="col-12 col-sm-6">
               <q-select
                 v-model="categoryId"
                 filled
@@ -153,6 +166,7 @@ const show = computed({
 const isEdit = computed(() => props.transaction != null);
 
 const amount = ref("");
+const type = ref<"INCOME" | "EXPENSE">("EXPENSE");
 const note = ref("");
 const categoryId = ref<string | null>(null);
 const walletId = ref<string | null>(null);
@@ -174,6 +188,7 @@ watch(
 function fillFrom(txn: Transaction | null): void {
   if (txn) {
     amount.value = (txn.amount / 100).toFixed(2);
+    type.value = txn.type;
     note.value = txn.note ?? "";
     categoryId.value = txn.category_id;
     walletId.value = txn.wallet_id;
@@ -181,6 +196,7 @@ function fillFrom(txn: Transaction | null): void {
     occurredAt.value = txn.occurred_at.slice(0, 10);
   } else {
     amount.value = "";
+    type.value = "EXPENSE";
     note.value = "";
     categoryId.value = null;
     walletId.value = null;
@@ -229,8 +245,9 @@ async function onSubmit(): Promise<void> {
     const cents = parseAmountToCents(amount.value);
     const payload = {
       amount: cents,
+      type: type.value,
       note: note.value || null,
-      category_id: categoryId.value ?? null,
+      category_id: type.value === "INCOME" ? null : categoryId.value ?? null,
       wallet_id: walletId.value ?? null,
       occurred_at: occurredAt.value ?? new Date().toISOString().slice(0, 10),
       tag_ids: tagIds.value
@@ -238,10 +255,10 @@ async function onSubmit(): Promise<void> {
     loading.value = true;
     if (props.transaction) {
       await transactions.update(props.transaction.id, payload);
-      $q.notify({ type: "positive", message: "Movimiento actualizado" });
+      $q.notify({ type: "positive", message: "Transacción actualizada" });
     } else {
       await transactions.create(payload);
-      $q.notify({ type: "positive", message: "Gasto registrado" });
+      $q.notify({ type: "positive", message: "Transacción registrada" });
     }
     show.value = false;
     emit("saved");
@@ -252,8 +269,8 @@ async function onSubmit(): Promise<void> {
         err instanceof Error && err.message
           ? err.message
           : props.transaction
-            ? "No se pudo actualizar el movimiento"
-            : "No se pudo registrar el gasto"
+            ? "No se pudo actualizar la transacción"
+            : "No se pudo registrar la transacción"
     });
   } finally {
     loading.value = false;

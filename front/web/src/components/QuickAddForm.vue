@@ -3,7 +3,7 @@
     <q-btn
       color="primary"
       icon="add"
-      label="Registrar gasto"
+      label="Agregar transacción"
       no-caps
       @click="dialog = true"
     />
@@ -15,7 +15,7 @@
       size="lg"
       color="primary"
       icon="add"
-      aria-label="Registrar gasto"
+      aria-label="Agregar transacción"
       @click="dialog = true"
     />
   </q-page-sticky>

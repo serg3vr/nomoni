@@ -22,6 +22,7 @@ export const useTransactionsStore = defineStore("transactions", () => {
 
   async function create(payload: {
     amount: number;
+    type: "INCOME" | "EXPENSE";
     note?: string | null;
     category_id?: string | null;
     wallet_id?: string | null;
@@ -37,6 +38,7 @@ export const useTransactionsStore = defineStore("transactions", () => {
     id: string,
     payload: {
       amount?: number;
+      type?: "INCOME" | "EXPENSE";
       note?: string | null;
       category_id?: string | null;
       wallet_id?: string | null;

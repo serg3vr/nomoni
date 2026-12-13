@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.transaction import Transaction
@@ -45,20 +45,28 @@ async def delete(db: AsyncSession, wallet: Wallet) -> None:
 async def balances(
     db: AsyncSession, user_id: uuid.UUID
 ) -> list[tuple[Wallet, int, int]]:
-    """(wallet, spent_cents, balance_cents) — derived, never stored."""
+    """(wallet, spent_cents, balance_cents) — derived, never stored.
+
+    balance = initial + income - expenses; "spent" counts expenses only.
+    """
+    spent = func.coalesce(
+        func.sum(case((Transaction.type == "EXPENSE", Transaction.amount), else_=0)),
+        0,
+    ).label("spent")
+    income = func.coalesce(
+        func.sum(case((Transaction.type == "INCOME", Transaction.amount), else_=0)),
+        0,
+    ).label("income")
     rows = await db.execute(
-        select(
-            Wallet,
-            func.coalesce(func.sum(Transaction.amount), 0).label("spent"),
-        )
+        select(Wallet, spent, income)
         .outerjoin(Transaction, Transaction.wallet_id == Wallet.id)
         .where(Wallet.user_id == user_id)
         .group_by(Wallet.id)
         .order_by(Wallet.created_at)
     )
     return [
-        (wallet, int(spent), wallet.initial_balance - int(spent))
-        for wallet, spent in rows
+        (wallet, int(exp), wallet.initial_balance + int(inc) - int(exp))
+        for wallet, exp, inc in rows
     ]
 
 

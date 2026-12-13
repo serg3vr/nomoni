@@ -7,7 +7,7 @@
       <q-item v-for="txn in transactions" :key="txn.id" class="q-py-sm">
         <q-item-section avatar>
           <q-avatar
-            :color="categoryColor(txn.category_id)"
+            :color="txn.type === 'INCOME' ? 'positive' : categoryColor(txn.category_id)"
             text-color="white"
             icon="payments"
           />
@@ -18,7 +18,9 @@
           </q-item-label>
           <q-item-label caption>
             {{ dateLabel(txn) }}
-            <span v-if="!txn.category_id"> · Pendiente de clasificar</span>
+            <span v-if="txn.type === 'EXPENSE' && !txn.category_id">
+              · Pendiente de clasificar
+            </span>
             <span v-if="walletLabel(txn)"> · {{ walletLabel(txn) }}</span>
           </q-item-label>
           <q-item-label v-if="txn.tags.length > 0" caption>
@@ -36,8 +38,14 @@
           </q-item-label>
         </q-item-section>
         <q-item-section side>
-          <q-item-label class="text-negative text-weight-medium">
-            -{{ fmtCents(txn.amount, currency) }}
+          <q-item-label
+            :class="
+              txn.type === 'INCOME'
+                ? 'text-positive text-weight-medium'
+                : 'text-negative text-weight-medium'
+            "
+          >
+            {{ txn.type === 'INCOME' ? '+' : '-' }}{{ fmtCents(txn.amount, currency) }}
           </q-item-label>
         </q-item-section>
         <q-item-section v-if="showActions" side>
@@ -98,6 +106,7 @@ const editing = ref<Transaction | null>(null);
 const editDialog = ref(false);
 
 function categoryLabel(txn: Transaction): string {
+  if (txn.type === "INCOME") return txn.note || "Ingreso";
   if (!txn.category_id) return txn.note || "Gasto";
   const category = categories.value.find(c => c.id === txn.category_id);
   return category?.name || txn.note || "Gasto";

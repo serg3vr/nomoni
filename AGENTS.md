@@ -15,8 +15,8 @@ Personal finance tracker monorepo. `back/api` = FastAPI + SQLAlchemy 2.0 (async)
 - Postgres is **not** containerized in the tracked compose (host DB via `host.docker.internal`). `docker compose up` from the repo root starts only the API; it mounts `./back/api` with uvicorn `--reload`, so edits hot-reload.
 - Layered structure: `routers/` → `services/` → `repositories/` → `models/`. Keep new endpoints in that pattern.
 - **`user_id` always comes from the JWT `sub`** (`deps.get_current_user`) — never accept it from the client. Tenancy is enforced by composite FKs `(user_id, id)`; touching another user's resource must return 404, not 403.
-- Money is **integer cents** everywhere (`bigint` in DB, number in TS) — never float; amount is the only required field on a transaction, and the transaction type lives in its category (no `type` column).
-- System-seeded rows (`is_system=true`, categories/wallets seeded at registration) must 403 on DELETE — they can only be renamed or hidden.
+- Money is **integer cents** everywhere (`bigint` in DB, number in TS) — never float; amount is the only required field on a transaction, always positive. The transaction **type** (`EXPENSE`/`INCOME`) lives on the transaction itself; income never carries a category (categories are EXPENSE-only).
+- System-seeded rows (`is_system=true`) exist only in the system user's master catalog (the registration template); every row a user owns is `is_system=false` and freely deletable (categories/wallets restricted by transaction FKs, tags unlink).
 - IDs are UUIDv7 (`uuid7` from the `uuid6` package), not UUIDv4.
 - API routes have **no `/api` prefix** on the server (`/auth`, `/categories`, `/wallets`, `/transactions`, `/health`). MVP.md says `/api/v1`; trust the code. The `/api` prefix exists only client-side (see below).
 

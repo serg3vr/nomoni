@@ -46,6 +46,7 @@ export interface Tag {
 export interface Transaction {
   id: string;
   amount: number;
+  type: "INCOME" | "EXPENSE";
   note: string | null;
   category_id: string | null;
   wallet_id: string | null;
