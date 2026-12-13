@@ -24,7 +24,7 @@ def create_app() -> FastAPI:
 
     @app.get("/")
     def hello() -> dict[str, str]:
-        return {"message": "Hello World"}
+        return {"message": "Hello World x2"}
 
     @app.get("/health")
     def health() -> dict[str, str]:
