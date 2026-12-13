@@ -39,6 +39,8 @@
       </div>
     </div>
 
+    <q-toggle v-model="pendingOnly" label="Solo pendientes" color="amber-9" />
+
     <div class="text-caption text-grey-7 q-my-sm">
       Total: {{ fmtCents(total, currency) }}
     </div>
@@ -67,6 +69,7 @@ const currency = computed(() => auth.user?.currency || "MXN");
 const monthFilter = ref(now.getFullYear() * 100 + (now.getMonth() + 1));
 const categoryFilter = ref<string | null>(null);
 const walletFilter = ref<string | null>(null);
+const pendingOnly = ref(false);
 
 const monthOptions = Array.from({ length: 12 }, (_, i) => {
   const year = now.getFullYear();
@@ -100,11 +103,12 @@ function applyFilters(): void {
     year,
     month,
     category_id: categoryFilter.value || undefined,
-    wallet_id: walletFilter.value || undefined
+    wallet_id: walletFilter.value || undefined,
+    pending: pendingOnly.value || undefined
   });
 }
 
-watch([monthFilter, categoryFilter, walletFilter], applyFilters);
+watch([monthFilter, categoryFilter, walletFilter, pendingOnly], applyFilters);
 
 onMounted(() => {
   if (!catalog.loaded) {
