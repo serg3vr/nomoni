@@ -2,7 +2,7 @@
   <q-page class="flex flex-center q-pa-md">
     <q-card class="q-pa-lg" style="width: 100%; max-width: 380px">
       <q-card-section class="text-center">
-        <div class="text-h4 text-weight-bold text-primary">Nomoni</div>
+        <div class="text-h4 text-weight-bold text-primary">Nomon1</div>
         <div class="text-subtitle2 text-grey-7"> Tus gastos, bajo control </div>
       </q-card-section>
 

@@ -43,6 +43,12 @@ export default defineRouter((/* { store, ssrContext } */) => {
     if (!token && to.path !== "/auth/login" && to.path !== "/auth/register") {
       return { path: "/auth/login" };
     }
+    // Sesión válida (token presente): no mostrar login/registro — directo a la app.
+    // (Un token vencido caerá aquí también, pero el interceptor de 401 lo
+    // manda de vuelta al login en la primera llamada a la API.)
+    if (token && (to.path === "/auth/login" || to.path === "/auth/register")) {
+      return { path: "/" };
+    }
   });
 
   return Router;
